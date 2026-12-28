@@ -38,7 +38,9 @@
 </div>
 <script>
 const N=100, canvas=document.getElementById('map'), ctx=canvas.getContext('2d'), mini=document.getElementById('minimap'), mctx=mini.getContext('2d');
-let scale=6,cam={x:250,y:210},paused=false,speed=1,buildMode=null,selected=null,t=510;
+let scale=7,cam={x:50*7-350,y:50*7-240},paused=false,speed=1,buildMode=null,selected=null,t=510;
+function resizeMap(){if(canvas.clientWidth){cam.x=Math.max(0,Math.min(N*scale-canvas.clientWidth,cam.x));cam.y=Math.max(0,Math.min(N*scale-canvas.clientHeight,cam.y))}}
+addEventListener('resize',resizeMap);
 const resources={food:420,wood:310,stone:180,gold:85};
 const biomes=[];for(let y=0;y<N;y++){let row=[];for(let x=0;x<N;x++){let n=Math.sin(x*.09)+Math.cos(y*.08)+Math.sin((x+y)*.035)*1.5;row.push(n>.8?'forest':n>-.3?'plain':n>-.9?'hill':'wetland')}biomes.push(row)}
 const colors={forest:'#3f653f',plain:'#7d8e55',hill:'#777d61',wetland:'#557a70'};
@@ -70,15 +72,37 @@ document.getElementById('recruit').onclick=()=>{if(resources.gold>=20){resources
 setInterval(()=>{
   if(paused)return;
   t+=speed;
+
+  for(const p of people){
+    if(p.job==='Granjero') resources.food+=0.18;
+    if(p.job==='Cocinera') resources.food+=0.09;
+    if(p.job==='Carpintera') resources.wood+=0.12;
+    p.x+=((Math.random()-.5)*.32);
+    p.y+=((Math.random()-.5)*.32);
+  }
+
   if(t%120===0){
-    resources.food=Math.max(0,resources.food-people.length*.4+2);
-    resources.wood+=people.filter(p=>p.job.includes('Carp')).length*.3;
-    updateStats();
+    resources.food=Math.max(0,resources.food-people.length*.25);
   }
-  if(t%300===0){
-    let m=monsters[Math.floor(Math.random()*monsters.length)];
-    if(m){m.x=Math.max(10,Math.min(90,m.x+(Math.random()-.5)*3));m.y=Math.max(10,Math.min(90,m.y+(Math.random()-.5)*3));}
+
+  if(t%180===0){
+    const m=monsters[Math.floor(Math.random()*monsters.length)];
+    if(m){
+      const dx=50-m.x,dy=50-m.y,dist=Math.hypot(dx,dy)||1;
+      m.x+=dx/dist*.8;m.y+=dy/dist*.8;
+      if(dist<9){
+        resources.food=Math.max(0,resources.food-5);
+        log('¡Los monstruos atacan las <i>murallas exteriores</i>!');
+      }
+    }
   }
+
+  if(t%900===0){
+    monsters.push({x:Math.random()<.5?5:95,y:20+Math.random()*60,hp:70,icon:'◆'});
+    log('Una horda se aproxima desde el <i>borde occidental</i>');
+  }
+
+  updateStats();
   document.getElementById('clock').textContent=`DÍA ${14+Math.floor(t/1440)} · ${String(Math.floor(t/60)%24).padStart(2,'0')}:${String(t%60).padStart(2,'0')}`;
 },1000);
 requestAnimationFrame(render);
