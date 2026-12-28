@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
+  <title>AURELIA — Reinos</title>
+  <style>
+    :root{--bg:#111716;--panel:#18201e;--line:#34413c;--gold:#d7b66b;--text:#d8dfd9;--muted:#829087}
+    *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:Inter,Segoe UI,sans-serif}
+    #app{height:100%;display:grid;grid-template-columns:300px 1fr 280px;grid-template-rows:62px 1fr 32px}
+    header{grid-column:1/-1;border-bottom:1px solid var(--line);background:#141a18;display:flex;align-items:center;padding:0 18px;gap:24px}
+    .brand{font-family:Georgia,serif;font-size:19px;color:#e9dfbd;letter-spacing:5px}.brand small{color:var(--gold);font:10px monospace;letter-spacing:2px;margin-left:8px}
+    .statbar{display:flex;gap:8px}.stat{min-width:82px;height:38px;border-left:1px solid var(--line);padding:7px 10px}.stat b{display:block;font-size:13px}.stat span{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:1px}
+    .spacer{flex:1}.topbtn{height:34px;border:1px solid var(--line);background:#1a221f;color:var(--text);border-radius:3px;padding:0 12px;cursor:pointer}.topbtn:hover{border-color:var(--gold)}
+    aside{background:#151b19;border-right:1px solid var(--line);overflow:hidden}aside.right{border-right:0;border-left:1px solid var(--line)}
+    .panel{padding:14px;border-bottom:1px solid var(--line)}.panel h3{margin:0 0 10px;font-size:10px;text-transform:uppercase;letter-spacing:2px;color:var(--gold)}
+    #buildGrid{display:grid;grid-template-columns:repeat(2,1fr);gap:7px}.build{height:58px;border:1px solid var(--line);background:#1a211f;color:var(--text);border-radius:3px;text-align:left;padding:8px;cursor:pointer}.build:hover,.build.active{border-color:var(--gold);background:#25291f}.build b{display:block;font-size:11px}.build span{display:block;color:var(--muted);font-size:9px;margin-top:4px}
+    #workforce{height:162px}.person{display:grid;grid-template-columns:28px 1fr 32px;align-items:center;height:32px;border-bottom:1px solid #252e2a}.face{width:21px;height:21px;border-radius:50%;display:grid;place-items:center;font-size:11px;background:#64715d}.pinfo b{display:block;font-size:10px}.pinfo span{font-size:8px;color:var(--muted)}.rank{font-size:9px;color:var(--gold);text-align:right}
+    main{position:relative;overflow:hidden;background:#5d7458}#viewport{position:absolute;inset:0;overflow:hidden;cursor:crosshair}canvas{display:block;image-rendering:pixelated}
+    #minimap{position:absolute;right:12px;bottom:12px;width:170px;height:170px;border:2px solid #9a956e;background:#4d684d;box-shadow:0 4px 18px #0008}.miniview{position:absolute;border:1px solid #fff;width:52px;height:34px;left:57px;top:68px}
+    #tooltip{position:absolute;display:none;z-index:5;pointer-events:none;background:#111715ed;border:1px solid #6d786d;padding:8px 10px;font-size:10px;box-shadow:0 4px 12px #0008}
+    .zone{position:absolute;left:14px;top:12px;background:#111715cc;border:1px solid #526057;padding:8px 10px;font-size:9px;pointer-events:none}.zone b{color:#e0d6a7}
+    footer{grid-column:1/-1;border-top:1px solid var(--line);background:#111716;display:flex;align-items:center;padding:0 12px;font-size:9px;color:var(--muted);gap:18px}.statusdot{width:6px;height:6px;border-radius:50%;background:#79a267}.clock{margin-left:auto;color:#aeb9b1}
+    #log{font-size:9px;height:205px;overflow:hidden}.logline{border-bottom:1px solid #242c29;padding:7px 0}.logline time{color:#68766e;margin-right:7px}.logline i{color:#b6a975;font-style:normal}
+    #orders{display:grid;grid-template-columns:1fr 1fr;gap:7px}.order{border:1px solid var(--line);background:#1a211f;color:var(--text);height:47px;border-radius:3px;font-size:9px;cursor:pointer}.order:hover{border-color:#b9a76d}.order strong{display:block;font-size:14px;color:var(--gold)}
+    #selected{height:155px}.selicon{width:48px;height:48px;border:1px solid #5a665f;background:#26302b;display:grid;place-items:center;font-size:25px;float:left;margin-right:10px}.seltitle{font-family:Georgia,serif;font-size:14px}.seldesc{font-size:9px;color:var(--muted);margin-top:5px}.bar{height:5px;background:#29322e;margin:10px 0 4px;clear:both}.bar div{height:100%;background:#789868}.cost{font-size:9px;margin-top:11px;display:flex;gap:12px}
+    @media(max-width:900px){#app{grid-template-columns:220px 1fr 220px}.stat:nth-of-type(n+4){display:none}}@media(max-width:680px){#app{grid-template-columns:1fr;grid-template-rows:54px 1fr 30px}aside{display:none}header{gap:8px}.stat:nth-of-type(n+3){display:none}#minimap{width:110px;height:110px}.brand{font-size:15px}.topbtn{padding:0 8px}}
+  </style>
+</head>
+<body><div id="app">
+<header><div class="brand">AURELIA <small>REINOS</small></div><div class="statbar">
+<div class="stat"><b id="food">420</b><span>Alimento</span></div><div class="stat"><b id="wood">310</b><span>Madera</span></div><div class="stat"><b id="stone">180</b><span>Piedra</span></div><div class="stat"><b id="gold">85</b><span>Oro</span></div></div><div class="spacer"></div><button class="topbtn" id="pause">Ⅱ Pausa</button><button class="topbtn" id="speed">1×</button></header>
+<aside><div class="panel"><h3>Construcción</h3><div id="buildGrid">
+<button class="build" data-build="house"><b>⌂ Casa</b><span>40 madera · 20 piedra</span></button><button class="build" data-build="farm"><b>♨ Granja</b><span>25 madera</span></button><button class="build" data-build="barracks"><b>⚔ Cuartel</b><span>60 madera · 40 piedra</span></button><button class="build" data-build="wall"><b>▦ Muralla</b><span>15 piedra</span></button><button class="build" data-build="tower"><b>♜ Torre</b><span>50 piedra · 20 madera</span></button><button class="build" data-build="market"><b>◆ Mercado</b><span>70 madera · 30 oro</span></button>
+</div></div><div class="panel" id="workforce"><h3>Comunidad <span id="pop">6/12</span></h3><div id="people"></div></div><div class="panel"><h3>Órdenes reales</h3><div id="orders"><button class="order" id="recruit"><strong>＋</strong> Reclutar</button><button class="order" id="patrol"><strong>◎</strong> Patrullar</button><button class="order" id="gather"><strong>▲</strong> Recolectar</button><button class="order" id="defend"><strong>◆</strong> Defender</button></div></div></aside>
+<main><div id="viewport"><canvas id="map"></canvas><div class="zone">SECTOR <b id="sector">C-4</b> · TIERRA COMUNAL</div></div><canvas id="minimap"></canvas><div id="tooltip"></div></main>
+<aside class="right"><div class="panel" id="selected"><h3>Selección</h3><div id="selectContent"><div class="selicon">⌂</div><div class="seltitle">Campamento Real</div><div class="seldesc">Centro de operaciones</div><div class="bar"><div id="hpbar" style="width:100%"></div></div><div class="cost"><span>DEF <b>18</b></span><span>NIV <b>I</b></span></div></div></div><div class="panel"><h3>Registro de reino</h3><div id="log"></div></div></aside>
+<footer><span class="statusdot"></span><span>REINO ESTABLE</span><span>Temporada: Otoño</span><span id="weather">Viento suave · 19°C</span><span class="clock" id="clock">DÍA 14 · 08:30</span></footer>
+</div>
+<script>
+const N=100, canvas=document.getElementById('map'), ctx=canvas.getContext('2d'), mini=document.getElementById('minimap'), mctx=mini.getContext('2d');
+let scale=6,cam={x:250,y:210},paused=false,speed=1,buildMode=null,selected=null,t=510;
+const resources={food:420,wood:310,stone:180,gold:85};
+const biomes=[];for(let y=0;y<N;y++){let row=[];for(let x=0;x<N;x++){let n=Math.sin(x*.09)+Math.cos(y*.08)+Math.sin((x+y)*.035)*1.5;row.push(n>.8?'forest':n>-.3?'plain':n>-.9?'hill':'wetland')}biomes.push(row)}
+const colors={forest:'#3f653f',plain:'#7d8e55',hill:'#777d61',wetland:'#557a70'};
+const buildings=[];for(let i=0;i<18;i++){let x=42+Math.floor(Math.random()*18),y=42+Math.floor(Math.random()*16);if(Math.abs(x-50)+Math.abs(y-50)>4)buildings.push({x,y,type:['house','farm','barracks','wall','tower'][i%5],hp:100})}buildings.push({x:50,y:50,type:'hall',hp:100});
+const people=[{name:'Elara',job:'Cocinera',rank:'A',icon:'♟',x:47,y:52},{name:'Rowan',job:'Granjero',rank:'B',icon:'♟',x:56,y:48},{name:'Thorne',job:'Guerrero',rank:'A',icon:'♜',x:44,y:50},{name:'Lyra',job:'Arquera',rank:'S',icon:'♝',x:52,y:57},{name:'Bastian',job:'Caballero',rank:'C',icon:'♞',x:58,y:54},{name:'Mira',job:'Carpintera',rank:'D',icon:'♟',x:49,y:45}];
+let monsters=[];for(let i=0;i<18;i++){let a=Math.random()*Math.PI*2,r=18+Math.random()*20;monsters.push({x:50+Math.cos(a)*r,y:50+Math.sin(a)*r,hp:60+Math.random()*40,icon:'◆'})}
+function render(){let w=canvas.clientWidth,h=canvas.clientHeight;if(canvas.width!==w*devicePixelRatio||canvas.height!==h*devicePixelRatio){canvas.width=w*devicePixelRatio;canvas.height=h*devicePixelRatio}ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);ctx.clearRect(0,0,w,h);let startX=Math.floor(cam.x/scale),startY=Math.floor(cam.y/scale);for(let y=-1;y<h/scale+2;y++){for(let x=-1;x<w/scale+2;x++){let mx=startX+x,my=startY+y;if(mx<0||my<0||mx>=N||my>=N)continue;ctx.fillStyle=colors[biomes[my][mx]];ctx.fillRect(x*scale-cam.x%scale,y*scale-cam.y%scale,scale+1,scale+1);if((mx*13+my*7)%31===0){ctx.fillStyle='rgba(30,55,32,.35)';ctx.fillRect(x*scale-cam.x%scale+scale*.3,y*scale-cam.y%scale+scale*.3,scale*.3,scale*.3)}}}
+// grid subtle
+ctx.strokeStyle='rgba(220,230,210,.025)';ctx.lineWidth=1;for(let x=-cam.x%scale;x<w;x+=scale){ctx.beginPath();ctx.moveTo(x,0);ctx.moveTo(x,h)}
+ctx.stroke();
+for(const b of buildings){let px=b.x*scale-cam.x-cam.x%scale,py=b.y*scale-cam.y-cam.y%scale;if(px<-30||py<-30||px>w+30||py>h+30)continue;drawBuilding(px,py,b)}
+for(const p of people){let px=p.x*scale-cam.x-px%1,py=p.y*scale-cam.y-py%1;ctx.fillStyle='#d9cda1';ctx.beginPath();ctx.arc(px,py,Math.max(3,scale*.42),0,7);ctx.fill();ctx.fillStyle='#55614a';ctx.beginPath();ctx.arc(px,py,Math.max(2,scale*.28),0,7);ctx.fill();}
+for(const m of monsters){let px=m.x*scale-cam.x,py=m.y*scale-cam.y;if(px>-10&&py>-10&&px<w+10&&py<h+10){ctx.fillStyle='#6f2925';ctx.beginPath();ctx.arc(px,py,Math.max(4,scale*.38),0,7);ctx.fill();ctx.fillStyle='#d88c77';ctx.fillRect(px-2,py-7,4,3)}}
+if(selected){ctx.strokeStyle='#eadb9c';ctx.lineWidth=1;ctx.strokeRect(selected.x*scale-cam.x-10,selected.y*scale-cam.y-10,20,20)}
+renderMini();requestAnimationFrame(render)}
+function drawBuilding(px,py,b){let s=Math.max(5,scale*1.5);ctx.fillStyle='#3a3930';ctx.fillRect(px-s/2,py-s/2,s,s);ctx.fillStyle=b.type==='hall'?'#c3a96e':b.type==='wall'?'#9a9a88':b.type==='tower'?'#77725d':b.type==='farm'?'#b09d52':b.type==='barracks'?'#8a6348':'#aaa48d';ctx.fillRect(px-s*.42,py-s*.42,s*.84,s*.84);ctx.fillStyle='#51483a';ctx.fillRect(px-s*.12,py+s*.1,s*.24,s*.32)}
+function renderMini(){mctx.fillStyle='#507050';mctx.fillRect(0,0,mini.width,mini.height);for(let y=0;y<N;y+=4)for(let x=0;x<N;x+=4){mctx.fillStyle=colors[biomes[y][x]];mctx.fillRect(x/100*mini.width,y/100*mini.height,mini.width/25+1,mini.height/25+1)}mctx.fillStyle='#c7b978';mctx.fillRect(48*mini.width/100,48*mini.height/100,4*mini.width/100,4*mini.height/100)}
+function peopleHTML(){document.getElementById('people').innerHTML=people.map(p=>`<div class="person"><div class="face">${p.icon}</div><div class="pinfo"><b>${p.name}</b><span>${p.job}</span></div><div class="rank">Rango ${p.rank}</div></div>`).join('')};peopleHTML();
+function log(text){let el=document.getElementById('log'),now=String(Math.floor(t/60)).padStart(2,'0');el.innerHTML=`<div class="logline"><time>${now}:00</time>${text}</div>`+el.innerHTML}
+log('<i>El consejo</i> ha aprobado el plan de expansión');log('Patrulla de <i>Thorne</i> enviada al norte');log('Cosecha de la temporada: <i>+64</i> alimento');
+document.querySelectorAll('.build').forEach(b=>b.onclick=()=>{document.querySelectorAll('.build').forEach(x=>x.classList.remove('active'));if(buildMode===b.dataset.build){buildMode=null}else{buildMode=b.dataset.build;b.classList.add('active');log(`Modo construcción: <i>${b.querySelector('b').textContent}</i>`)}});
+canvas.onwheel=e=>{e.preventDefault();scale=Math.max(3,Math.min(14,scale*(e.deltaY<0?1.12:.89)))};
+let drag=null;canvas.parentElement.onpointerdown=e=>{drag={x:e.clientX,y:e.clientY,cx:cam.x,cy:cam.y};};canvas.parentElement.onpointermove=e=>{if(drag){cam.x=drag.cx-(e.clientX-drag.x);cam.y=drag.cy-(e.clientY-drag.y);cam.x=Math.max(-300,Math.min(N*scale-600,cam.x));cam.y=Math.max(-300,Math.min(N*scale-400,cam.y));}let r=canvas.getBoundingRect?canvas.getBoundingRect():canvas.getBoundingClientRect(),mx=Math.floor((e.clientX-r.left+cam.x)/scale),my=Math.floor((e.clientY-r.top+cam.y)/scale);let tip=document.getElementById('tooltip');if(mx>=0&&mx<N&&my>=0&&my<N){tip.style.display='block';tip.style.left=(e.clientX+12)+'px';tip.style.right='auto';tip.innerHTML=`<b>${mx}, ${my}</b><br>${biomes[my][mx].toUpper?biomes[my][mx].toUpperCase():biomes[my][mx].toUpperCase()}`}else tip.style.display='none'};canvas.parentElement.onpointerup=e=>{if(drag){let moved=Math.abs(e.clientX-drag.x)+Math.abs(e.clientY-drag.y);if(moved<6&&!buildMode){let r=canvas.getBoundingClientRect(),mx=Math.floor((e.clientX-r.left+cam.x)/scale),my=Math.floor((e.clientY-r.top+cam.y)/scale);selectCell(mx,my)}}drag=null};
+canvas.parentElement.onpointerleave=()=>{document.getElementById('tooltip').style.display='none'};
+function selectCell(mx,my){if(buildMode){let cost={house:[40,20,0,0],farm:[25,0,0,0],barracks:[60,40,0,0],wall:[0,15,0,0],tower:[20,50,0,0],market:[70,0,0,30]}[buildMode];if(resources.wood>=cost[0]&&resources.stone>=cost[1]&&resources.gold>=cost[3]){resources.wood-=cost[0];resources.stone-=cost[1];resources.gold-=cost[3];buildings.push({x:mx,y:my,type:buildMode,hp:100});selected=buildings.at(-1);buildMode=null;document.querySelectorAll('.build').forEach(x=>x.classList.remove('active'));updateStats();log(`Nueva construcción colocada en <i>${mx}:${my}</i>`)}else log('<b>Recursos insuficientes</b>')}else{selected={x:mx,y:my,type:'terrain'};let names={forest:'Bosque antiguo',plain:'Pradera',hill:'Colinas',wetland:'Pantano'};document.getElementById('selectContent').innerHTML=`<div class="selicon">◈</div><div class="seltitle">${names[biomes[my]?.[mx]||'plain']}</div><div class="seldesc">Terreno natural · Coordenadas ${mx}:${my}</div><div class="bar"><div style="width:100%"></div></div><div class="cost"><span>REND <b>+8</b></span><span>RISGO <b>Bajo</b></span></div>`}}
+function updateStats(){document.getElementById('food').textContent=Math.floor(resources.food);document.getElementById('wood').textContent=Math.floor(resources.wood);document.getElementById('stone').textContent=Math.floor(resources.stone);document.getElementById('gold').textContent=Math.floor(resources.gold)}
+document.getElementById('pause').onclick=e=>{paused=!paused;e.target.textContent=paused?'▶ Reanudar':'Ⅱ Pausa'};document.getElementById('speed').onclick=e=>{speed=speed===1?2:speed===2?4:1;e.target.textContent=speed+'×'};
+document.getElementById('recruit').onclick=()=>{if(resources.gold>=20){resources.gold-=20;log('Nueva unidad reclutada por <i>20 oro</i>');updateStats()}else log('No hay oro suficiente')};document.getElementById('patrol').onclick=()=>log('Patrulla iniciada hacia el <i>Sector C-4</i>');document.getElementById('gather').onclick=()=>{resources.wood+=12;resources.food+=8;updateStats();log('Recursos recolectados: <i>+12 madera · +8 alimento</i>')};document.getElementById('defend').onclick=()=>log('Todos los combatientes están en <i>posición defensiva</i>');
+setInterval(()=>{
+  if(paused)return;
+  t+=speed;
+  if(t%120===0){
+    resources.food=Math.max(0,resources.food-people.length*.4+2);
+    resources.wood+=people.filter(p=>p.job.includes('Carp')).length*.3;
+    updateStats();
+  }
+  if(t%300===0){
+    let m=monsters[Math.floor(Math.random()*monsters.length)];
+    if(m){m.x=Math.max(10,Math.min(90,m.x+(Math.random()-.5)*3));m.y=Math.max(10,Math.min(90,m.y+(Math.random()-.5)*3));}
+  }
+  document.getElementById('clock').textContent=`DÍA ${14+Math.floor(t/1440)} · ${String(Math.floor(t/60)%24).padStart(2,'0')}:${String(t%60).padStart(2,'0')}`;
+},1000);
+requestAnimationFrame(render);
+</script></body></html>
